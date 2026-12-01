@@ -8,6 +8,7 @@ Thumbs.db
 .env.*
 !.env.example
 /LOCAL_DEMO_CREDENTIALS.md
+/output/pdf/
 /data/private/
 /uploads/
 
