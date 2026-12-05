@@ -130,6 +130,13 @@ No deployment host was selected in this repository, so a live production URL and
 | `npm run import:template` | Regenerate the blank import workbook |
 | `npm run demo:workbook` | Regenerate the clearly labeled synthetic demo workbook |
 
+## Troubleshooting
+
+- **The app shows a database error, or `/api/health` returns 503** — the app cannot reach PostgreSQL. Make sure Docker Desktop is running and `docker compose up -d` has started the database, or check that `DATABASE_URL` points at a reachable PostgreSQL instance.
+- **The setup screen doesn't appear** — setup closes after the first administrator is created. If one already exists, sign in with that account instead.
+- **Setup rejects the token** — the one-time setup screen needs the same `SETUP_TOKEN` value from your `.env` file, at least 24 characters.
+- **Port 3000 is already in use** — for the production Compose file, set `APP_PORT` in `.env.production` to a free port.
+
 ## Assessment notes
 
 - The planner is deterministic and prioritizes constrained processes, lower monthly workload, primary eligibility, and preferred off days. It is a greedy planner, not a mathematical optimizer.
