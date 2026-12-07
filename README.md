@@ -123,6 +123,7 @@ No deployment host was selected in this repository, so a live production URL and
 | `npm run typecheck` | TypeScript verification |
 | `npm run lint` | ESLint |
 | `npm run build` | Generate Prisma Client and build Next.js |
+| `npm run start` | Serve the production build (standalone server) |
 | `npm run db:generate` | Generate Prisma Client |
 | `npm run db:deploy` | Apply committed migrations |
 | `npm run db:migrate` | Create/apply a local development migration |
