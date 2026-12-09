@@ -137,6 +137,7 @@ No deployment host was selected in this repository, so a live production URL and
 - **The setup screen doesn't appear** — setup closes after the first administrator is created. If one already exists, sign in with that account instead.
 - **Setup rejects the token** — the one-time setup screen needs the same `SETUP_TOKEN` value from your `.env` file, at least 24 characters.
 - **Port 3000 is already in use** — for the production Compose file, set `APP_PORT` in `.env.production` to a free port.
+- **Port 3000 is already in use (local development)** — start the dev server on another port: `npm run dev -- -p 3001`, then open http://localhost:3001.
 
 ## Assessment notes
 
@@ -158,6 +159,31 @@ No deployment host was selected in this repository, so a live production URL and
 6. **Automation and control:** Generation, coverage calculation, validation, versioning, and issue summaries are automated. People maintain data, review leave, edit drafts, resolve conflicts, and publish. The optional AI assistant explains issues but cannot change a roster.
 7. **If the team doubled:** The relational model and shared PostgreSQL database can hold more records. I would add pagination and query tuning, move long planning jobs to a worker queue, and evaluate a constraint solver for larger, tightly constrained schedules.
 8. **One more week:** I would benchmark with representative anonymized data, add the team's real skills and shift constraints, compare full-month fairness with a solver, and finish host-specific backup and recovery procedures.
+
+## Project structure
+
+```
+rosterly-smart-roster/
+├── src/
+│   ├── app/            # Next.js App Router pages and API routes (src/app/api)
+│   ├── components/     # App entry and workspace UI (app-entry.tsx, workspace.tsx)
+│   └── lib/            # Server helpers: auth, database, HTTP, permissions, importer, planner data, scheduling
+├── prisma/
+│   ├── schema.prisma   # Database model (employees, pods, brands, processes, rosters)
+│   └── migrations/     # Committed schema migrations
+├── scripts/
+│   ├── export-import-template.ts  # Regenerates the blank import workbook (npm run import:template)
+│   └── generate-demo-workbook.ts  # Regenerates the synthetic demo workbook (npm run demo:workbook)
+├── docs/
+│   ├── PROJECT_GUIDE.md                  # Complete project guide
+│   ├── rosterly-workforce-template.xlsx  # Blank import workbook
+│   └── demo-workforce-workbook.xlsx      # Synthetic December 2026 demo workbook
+├── compose.yaml             # Local PostgreSQL for development
+├── compose.production.yaml  # Production app + migrator (no local database)
+├── Dockerfile               # Production image (standalone Next.js runtime)
+├── .env.example             # Environment variable template
+└── README.md                # This file
+```
 
 ## Source document
 
