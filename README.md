@@ -76,6 +76,16 @@ The CSV template at `/api/import/template?format=csv` supports employee rows for
 
 Roster rows and names are stored in your configured database. Import previews retain a SHA-256 file hash and row counts; the uploaded row content is parsed again at commit and is not saved in import history. Use anonymized source data and keep database backups under your organization’s controls.
 
+## Your first roster
+
+Once data is imported, the monthly workflow is: generate a draft, review its issues, fix the gaps, then publish.
+
+1. **Approve availability first** — only approved leave, comp-off, or unavailable requests block assignments in the planner. Pending requests still need a human decision, so review them before generating.
+2. **Generate a draft** — an administrator or operations manager chooses a month and generates a draft. Each draft is saved as a numbered version. Generating a new draft archives the earlier draft for that month; already published versions stay in history.
+3. **Review the issues** — the validator rechecks the saved draft. Error-level issues (coverage gaps, invalid assignments) block publication. Warnings, such as a preferred weekly-off override used to preserve coverage, do not block it, but should still be investigated.
+4. **Fix the gaps** — edit draft assignments, add a trained backup, or change the requirement, and the app re-validates the draft after each change. A coverage gap stays visible instead of receiving an invalid assignment.
+5. **Publish** — once no blocking errors remain, an administrator or operations manager publishes the version. Employees see the published roster within their own scope and can export it as CSV from the roster screen.
+
 ## AI configuration
 
 Roster generation and validation work without AI. To enable the assistant, set these server environment variables and restart the app:
@@ -83,7 +93,7 @@ Roster generation and validation work without AI. To enable the assistant, set t
 ```env
 AI_BASE_URL="https://api.openai.com/v1"
 AI_MODEL="your-model-name"
-AI_API_KEY="your-secret-key"
+AI_API_KEY=<redacted>
 AI_PROVIDER_LABEL="Your provider"
 ```
 
