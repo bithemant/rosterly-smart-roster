@@ -125,6 +125,22 @@ Keep `.env.production` outside the repository and use the hosting platform’s s
 
 No deployment host was selected in this repository, so a live production URL and production database are not claimed here. The host-specific domain, TLS, and environment setup remain deployment steps.
 
+## Tech stack
+
+Versions below are from `package.json`; the database is PostgreSQL (14+ for a self-managed instance, as noted under Local setup).
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router) with React 19 and TypeScript 5 |
+| Database | PostgreSQL, accessed through Prisma 7 (`@prisma/client` with the `pg` adapter) |
+| Authentication | `bcryptjs` for password hashing; sessions are random tokens stored hashed (SHA-256) in PostgreSQL and sent as an httpOnly cookie (`src/lib/auth.ts`) |
+| Validation | `zod` for request and import payload validation |
+| Import / export | `exceljs` for the multi-sheet workbook import and template generation |
+| UI | `lucide-react` icons with the responsive indigo-and-coral interface |
+| Tooling | ESLint 9 (`eslint-config-next`) and `tsx` for the workbook scripts in `scripts/` |
+
+There is no test script in `package.json`; use `npm run typecheck` and `npm run lint` as the local verification steps before building.
+
 ## Project commands
 
 | Command | Purpose |
