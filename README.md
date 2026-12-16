@@ -66,6 +66,23 @@ Docker Desktop runs PostgreSQL locally; you do not need to separately install Po
 
 For an externally managed PostgreSQL database, set `DATABASE_URL` to its connection string. The host must allow environment variables and application connectivity over TLS as required by the provider.
 
+## Verifying your setup
+
+After `npm run dev` is running, confirm the app can actually reach PostgreSQL before importing data:
+
+```powershell
+curl http://localhost:3000/api/health
+```
+
+A healthy setup returns `{"status":"ok"}`. The endpoint runs a `SELECT 1` query against the database, so `ok` means both the web server and PostgreSQL are up — not just that the page loads. If it returns HTTP 503 with `{"status":"unhealthy"}`, the database is unreachable: check that Docker Desktop and `docker compose up -d` are running, or that `DATABASE_URL` points at a reachable PostgreSQL instance.
+
+If you have changed any code, run the project's own checks before generating a roster:
+
+```powershell
+npm run typecheck
+npm run lint
+```
+
 ## Data import format
 
 Download the [blank Excel workbook](docs/rosterly-workforce-template.xlsx) for your data, or use **Data import** and `/api/import/template` after starting the app. Its sheets are `Pods`, `Employees`, `Brands`, `Processes`, `ProcessRules`, `Eligibility`, `Availability`, and `Holidays`. `ReadMe` explains the headers and formats. IDs in `externalKey` columns must stay consistent across sheets. Weekdays accept names or ISO numbers (`Mon=1` through `Sun=7`), dates use `YYYY-MM-DD`, and process times use 24-hour `HH:MM`. Set a brand or process `active` value to false to exclude it from new roster plans; omitted records are retained. Regenerate the blank workbook after changing its schema with `npm run import:template`.
