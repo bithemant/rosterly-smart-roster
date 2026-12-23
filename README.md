@@ -174,6 +174,30 @@ There is no test script in `package.json`; use `npm run typecheck` and `npm run 
 | `npm run import:template` | Regenerate the blank import workbook |
 | `npm run demo:workbook` | Regenerate the clearly labeled synthetic demo workbook |
 
+## API reference
+
+The Next.js route handlers under `src/app/api/` are the server boundary: role and pod scope are checked there, and every write endpoint also checks that the request is same-origin. The main endpoints are:
+
+| Endpoint | Who can use it | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | Anyone | Readiness check; runs `SELECT 1` and returns `{"status":"ok"}`, or HTTP 503 when PostgreSQL is unreachable. |
+| `GET /api/auth/status` | Anyone | Reports the current session user (if any), whether any account exists yet (`hasUsers`), database connectivity, and whether AI is configured (`aiReady`). |
+| `POST /api/auth/bootstrap` | Setup token | Creates the first administrator; returns HTTP 409 once setup has already been completed. |
+| `POST /api/auth/login` / `POST /api/auth/logout` | Anyone / signed-in user | Start and end a session. |
+| `GET /api/auth/users` / `POST /api/auth/users` | Administrator | List accounts and create a new account. |
+| `GET /api/overview?month=YYYY-MM` | Signed-in user | Month overview within the caller's scope; employees only see the published version. |
+| `GET /api/availability?month=YYYY-MM` | Signed-in user | List availability requests in scope. |
+| `POST /api/availability` | Signed-in user | Submit an availability request. |
+| `PATCH /api/availability` | Administrator, operations manager, pod lead | Approve or reject a request (`APPROVED` / `REJECTED`). |
+| `GET /api/import/template` (`?format=csv` for CSV) | Anyone | Download the blank import workbook or the CSV employee template. |
+| `GET /api/import` | Administrator, operations manager | Import history (batches). |
+| `POST /api/import` | Administrator, operations manager | Upload a workbook/CSV and get a validation preview (counts, row count, errors) before committing. |
+| `POST /api/import/[batchId]/commit` | Administrator, operations manager | Commit a previewed import batch. |
+| `POST /api/rosters/generate` | Administrator, operations manager | Generate a numbered draft for a month (`{"month":"YYYY-MM"}`); earlier drafts for that month are archived, and it returns HTTP 409 if employees, processes, or eligibility have not been imported yet. |
+| `POST /api/rosters/[versionId]/assignments` | Administrator, operations manager, pod lead | Add or change a draft assignment within scope. |
+| `POST /api/rosters/[versionId]/publish` | Administrator, operations manager | Publish a draft version once no blocking validation issues remain. |
+| `POST /api/ai` | Signed-in user | Ask the optional AI assistant about a month; it explains issues and cannot modify a roster. |
+
 ## Troubleshooting
 
 - **The app shows a database error, or `/api/health` returns 503** — the app cannot reach PostgreSQL. Make sure Docker Desktop is running and `docker compose up -d` has started the database, or check that `DATABASE_URL` points at a reachable PostgreSQL instance.
