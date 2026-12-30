@@ -13,6 +13,14 @@ const requestSchema = z.object({
 });
 const reviewSchema = z.object({ status: z.enum(["APPROVED", "REJECTED"]) });
 
+// The YYYY-MM-DD shape alone is not enough: new Date("2026-02-31...") silently
+// rolls over to 3 March, so round-trip the value to reject impossible dates
+// (the importer in src/lib/importer.ts checks dates the same way).
+function isCalendarDate(value: string) {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 export async function GET(request: Request) {
   try {
     const user = await requireUser();
@@ -47,6 +55,7 @@ export async function POST(request: Request) {
     const input = requestSchema.parse(await request.json());
     const employeeId = user.role === "EMPLOYEE" ? user.employeeId : input.employeeId;
     if (!employeeId) throw new HttpError(400, "Choose an employee for this request.");
+    if (!isCalendarDate(input.startDate) || !isCalendarDate(input.endDate)) throw new HttpError(400, "Start and end dates must be real calendar dates in YYYY-MM-DD format.");
     if (input.endDate < input.startDate) throw new HttpError(400, "End date must be on or after the start date.");
     const employee = await db.employee.findUnique({ where: { id: employeeId }, select: { id: true, podId: true, active: true } });
     if (!employee?.active) throw new HttpError(404, "Active employee record was not found.");

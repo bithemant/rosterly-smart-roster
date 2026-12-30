@@ -187,7 +187,7 @@ The Next.js route handlers under `src/app/api/` are the server boundary: role an
 | `GET /api/auth/users` / `POST /api/auth/users` | Administrator | List accounts and create a new account. |
 | `GET /api/overview?month=YYYY-MM` | Signed-in user | Month overview within the caller's scope; employees only see the published version. |
 | `GET /api/availability?month=YYYY-MM` | Signed-in user | List availability requests in scope. |
-| `POST /api/availability` | Signed-in user | Submit an availability request. |
+| `POST /api/availability` | Signed-in user | Submit an availability request. Dates must be real calendar dates in `YYYY-MM-DD` format; impossible dates such as `2026-02-31` are rejected with HTTP 400 instead of rolling over into the next month. |
 | `PATCH /api/availability` | Administrator, operations manager, pod lead | Approve or reject a request (`APPROVED` / `REJECTED`). |
 | `GET /api/import/template` (`?format=csv` for CSV) | Anyone | Download the blank import workbook or the CSV employee template. |
 | `GET /api/import` | Administrator, operations manager | Import history (batches). |
